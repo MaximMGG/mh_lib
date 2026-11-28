@@ -1,8 +1,11 @@
 #ifndef MH_JSON_HPP
 #define MH_JSON_HPP
+#include <stdlib.h>
 
 
 #include "../core.hpp"
+
+#define DEFAULT_CAP 8
 
 
 typedef enum {
@@ -14,61 +17,78 @@ typedef enum {
   JSON_NULL
 } JsonType;
 
+class Json {
+public:
+    String key;
+    union Json_Val {
+        String str;
+        f64 number;
+        bool b;
+        Json *obj;
+        Json *arr;
+        Json_Val() {}
+        ~Json_Val() {}
+    } val;
+    u32 len;
+    u32 cap;
+    JsonType type;
 
+    Json() = default;
+    Json(const char *_key, const char *val) {
+        this->type = JSON_STRING;
+        if (_key != nullptr) {
+            this->key = _key;
+        }
+        this->val.str = val;
+    }
 
+    Json(const char *_key, f64 val) {
+        this->type = JSON_NUMBER;
+        if (_key != nullptr) {
+            this->key = _key;
+        }
+        this->val.number = val;
+    }
 
-struct Json {
-  String *key = nullptr;
-  
-  union Val {
-    String *j_string = nullptr;
-    f64 j_number;
-    Json **j_array;
-    Json **j_obj;
-    bool j_boolean;
-    ptr j_null;
-    Val();
-    ~Val();
-  } val;  
+    Json(const char *_key, bool val) {
+        this->type = JSON_BOOLEAN;
+        if (_key != nullptr) {
+            this->key = _key;
+        }
+        this->val.b = val;
+    }
 
-  JsonType type;
-  JsonType arr_type;
-  bool is_float_number;
+    Json(const char *_key, JsonType type) {
+        if (_key != nullptr) {
+            this->key = _key;
+        }
+        if (type == JSON_OBJECT) {
+            this->cap = DEFAULT_CAP;
+            this->type = type;
+            this->len = 0;
+            this->val.obj = static_cast<Json *>(malloc(sizeof(Json) * this->cap));
+        } else if (type == JSON_ARRAY) {
+            this->cap = DEFAULT_CAP;
+            this->type = type;
+            this->len = 0;
+            this->val.arr = static_cast<Json *>(malloc(sizeof(Json) * this->cap));
+        }
+    }
 
-  u32 obj_len;
-  u32 obj_cap;
+    ~Json() {
+        if (this->type == JSON_ARRAY) {
+            free(this->val.arr);
+        } else if (this->type == JSON_OBJECT) {
+            free(this->val.obj);
+        }
+    }
 
-  u32 arr_len;
-  u32 arr_cap;
-  bool root = false;
+    void add(Json &val);
+    void remove(const char *key);
+    Json_Val& operator[](const char *key);
 
-  Json(JsonType type, const i8 *key, ...);
-  Json(const i8 *file_name);
-  Json(const i8 *buf, u32 buf_len);
-  Json();
-  ~Json();
-
-  void addString(const i8 *key, const i8 *val);
-  void addString(Json *j_string);
-  void addNumber(const i8 *key, f64 val, bool is_float);
-  void addNumber(Json *j_number);
-  void addBoolean(const i8 *key, bool val);
-  void addBoolean(Json *j_boolean);
-  void addArray(Json *j_array);
-  void addObj(Json *j_obj);
-  void addNull(const i8 *key);
-  void addNull(Json *j_null);
-  
-
-  Json *getObj(const i8 *key);
-
-  void writeToFile(const i8* file_name);
-  void print();
-  String toString(i32 inner_tab = 0);
 
 private:
-  void checkObjValSize();
-  void checkArrValSize();
 };
 
-#endif //MH_JSON_HPP
+#endif
