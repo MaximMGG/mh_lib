@@ -97,7 +97,7 @@ void runTest(TestList *list, const i8 *test_file_name) {
   }
   u64 end_time = clock();
   printFinalMsg(start_time, end_time);
-  heap.dealloc(list);
+  heap.destroy(list);
   //delete(list);
 }
 

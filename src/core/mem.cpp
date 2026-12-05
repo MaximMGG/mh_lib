@@ -3,7 +3,6 @@
 
 Allocator heap;
 
-
 ptr alloc(i64 size, ...) {
   ptr p = malloc(size);
   if (p == nullptr) {

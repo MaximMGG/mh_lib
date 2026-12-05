@@ -31,7 +31,7 @@ typedef void *         ptr;
 //#define cast(type, val) ((type)val)
 
 template <typename T, typename N>
-T cast(N val) {
+inline T cast(N val) {
     return (T)val;
 }
 

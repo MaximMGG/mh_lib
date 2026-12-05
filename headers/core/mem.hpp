@@ -1,16 +1,15 @@
 #ifndef MH_MEM_HPP
 #define MH_MEM_HPP
+#include <new>
 
 #include "types.hpp"
 #include "error.hpp"
 #include <stdlib.h>
 
+//void *operator new (u64 count, ptr p) noexcept;
+
 class Allocator {
 public:
-
-inline void *operator new(u64 size, ptr p) noexcept {
-    return p;
-}
 
   ptr alloc(i64 size) {
       ptr p = malloc(size);
@@ -42,29 +41,31 @@ inline void *operator new(u64 size, ptr p) noexcept {
           free(p);
       }
   }
-  template <typename T>
-  T *make() {
-      ptr p = (T *)malloc(sizeof(T));
+  template <typename T, typename... Args>
+  T *make(Args&&... args) {
+      ptr p = malloc(sizeof(T));
       //memcpy(p, &tmp, sizeof(T));
       if (p == nullptr) {
           mhlibError("%s malloc error, try to alloc %ld bytes", __FUNCTION__, sizeof(T));
           return nullptr;
       }
-      T *n = new (p) T();
-      return n;
+      T *res = new(p) T(args...);
+      return res;
   }
   template <typename T>
   T *make_many(u32 size) {
       T *p = (T *)malloc(sizeof(T) * size);
-      for(i32 i = 0; i < size; i++) {
-          T tmp;
-          memcpy(&p[i], &tmp, sizeof(T));
-      }
       if (p == nullptr) {
           mhlibError("%s malloc error, try to alloc %ld bytes", __FUNCTION__, sizeof(T));
           return nullptr;
       }
       return p;
+  }
+
+  template <typename T>
+  void destroy(T *t) {
+    t->~T();
+    dealloc(t);
   }
 
   Allocator() = default;
@@ -150,11 +151,18 @@ public:
     void dealloc(ptr p) {
 
     }
-    template <typename T>
-    T *make() {
+    template <typename T, typename... Args>
+    T *make(Args&&... args) {
         ptr p = alloc(sizeof(T));
-        return p;
+        T *res = new (p) T(args...);
+        return res;
     }
+    template <typename T>
+    T *make_many(u32 size) {
+      T *t = cast<T *>(alloc(sizeof(T) * size));
+      return t;
+    }
+
     void clean() {
         Arena_Page *cur = this->pages;
         while(cur != nullptr) {

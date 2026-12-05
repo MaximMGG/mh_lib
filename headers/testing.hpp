@@ -3,13 +3,13 @@
 #include "core/types.hpp"
 
 
-struct TestCase {
+typedef struct {
   i8 *test_name;
   void (*test_func)();
   u64 start_time;
   u64 end_time;
   bool success;
-};
+}TestCase;
 
 class TestList {
 public:
