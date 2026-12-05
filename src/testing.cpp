@@ -1,5 +1,6 @@
 #include "../headers/testing.hpp"
 #include "../headers/core/types.hpp"
+#include "../headers/core/mem.hpp"
 #include <stdarg.h>
 #include <time.h>
 #include <stdio.h>
@@ -28,7 +29,7 @@ u32 failed_test = 0;
 TestCase *cur_test_case;
 
 u32 testsLen(const i8 *tests) {
-  i8 *tmp = cast(i8 *, tests);
+  i8 *tmp = cast<i8 *>(tests);
   while(*(tmp++) != '\0' && (*tmp) != '\n');
 
   return tmp - tests - 1;
@@ -96,40 +97,45 @@ void runTest(TestList *list, const i8 *test_file_name) {
   }
   u64 end_time = clock();
   printFinalMsg(start_time, end_time);
-  delete(list);
+  heap.dealloc(list);
+  //delete(list);
 }
 
 TestList::TestList() {
   this->len = 0;
   this->cap = 8;
-  this->cases = new TestCase [this->cap];
+  //this->cases = new TestCase [this->cap];
+  this->cases = heap.make_many<TestCase>(this->cap);
 }
 
 TestList::~TestList() {
   for(i32 i = 0; i < this->len; i++) {
-    delete [] this->cases[i].test_name;
+      heap.dealloc(this->cases[i].test_name);
   }
-  delete [] this->cases;
+  heap.dealloc(this->cases);
 }
 
 void TestList::add(const char *func_name, u32 name_len) {
   if (this->len == this->cap) {
     this->cap <<= 1;
-    TestCase *new_arr = new TestCase [this->cap];
+    //TestCase *new_arr = new TestCase [this->cap];
+    TestCase *new_arr = heap.make_many<TestCase>(this->cap);
     memmove(new_arr, this->cases, sizeof(TestCase) * this->len);
-    delete [] this->cases;
+    //delete [] this->cases;
+    heap.dealloc(this->cases);
     this->cases = new_arr;
   }
 
-  this->cases[this->len].test_name = new i8 [name_len + 1];
+  //this->cases[this->len].test_name = new i8 [name_len + 1];
+  this->cases[this->len].test_name = heap.make_many<i8>(name_len + 1);
   __strcpy(this->cases[this->len].test_name, (i8 *)func_name, name_len);
   this->len++;
 }
 
 
 TestList *prepareTestCases(const i8 *tests, ...) {
-  
-  TestList *list = new TestList{};
+  //TestList *list = new TestList{};
+  TestList *list = heap.make<TestList>();
 
   u32 test_i = 0;
   u32 tests_len = strlen(tests);

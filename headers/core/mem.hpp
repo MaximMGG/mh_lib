@@ -7,6 +7,11 @@
 
 class Allocator {
 public:
+
+inline void *operator new(u64 size, ptr p) noexcept {
+    return p;
+}
+
   ptr alloc(i64 size) {
       ptr p = malloc(size);
       if (p == nullptr) {
@@ -39,16 +44,22 @@ public:
   }
   template <typename T>
   T *make() {
-    T *p = (T *)malloc(sizeof(T));
-    if (p == nullptr) {
-        mhlibError("%s malloc error, try to alloc %ld bytes", __FUNCTION__, sizeof(T));
-        return nullptr;
-    }
-    return p;
+      ptr p = (T *)malloc(sizeof(T));
+      //memcpy(p, &tmp, sizeof(T));
+      if (p == nullptr) {
+          mhlibError("%s malloc error, try to alloc %ld bytes", __FUNCTION__, sizeof(T));
+          return nullptr;
+      }
+      T *n = new (p) T();
+      return n;
   }
   template <typename T>
   T *make_many(u32 size) {
       T *p = (T *)malloc(sizeof(T) * size);
+      for(i32 i = 0; i < size; i++) {
+          T tmp;
+          memcpy(&p[i], &tmp, sizeof(T));
+      }
       if (p == nullptr) {
           mhlibError("%s malloc error, try to alloc %ld bytes", __FUNCTION__, sizeof(T));
           return nullptr;

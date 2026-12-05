@@ -1,6 +1,7 @@
 #include "../../headers/core/mem.hpp"
 
 
+Allocator heap;
 
 
 ptr alloc(i64 size, ...) {

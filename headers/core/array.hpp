@@ -107,7 +107,7 @@ private:
     Allocator al;
     void grow() {
         this->cap <<= 1;
-        this->data = this->al.resize(this->data, this->cap);
+        this->data = cast<T *>(this->al.resize(this->data, this->cap));
     }
 };
 

@@ -12,8 +12,8 @@ static bool __streql(i8 *s, i8 *other, u32 len) {
       if (s[i] != other[i]) return false;
     }
   }
-  u64 *tmp_s = cast(u64 *, s);
-  u64 *tmp_other = cast(u64 *, other);
+  u64 *tmp_s = cast<u64 *>( s);
+  u64 *tmp_other = cast<u64 *>( other);
   while((big_cycles--) > 0) {
     if (*(tmp_s++) != *(tmp_other++)) return false;
   }
@@ -44,7 +44,7 @@ static void __strcpy(i8 *dest, i8 *src, u32 len) {
   
   u32 small_cycles = len % 8;
   u64 *tmp_dest = reinterpret_cast<u64 *>(dest);
-  u64 *tmp_src = cast(u64 *, src);
+  u64 *tmp_src = cast<u64 *>(src);
   while((big_cycles--) > 0) *(tmp_dest++) = *(tmp_src++);
   if (small_cycles == 0) {
     dest[len] = '\0';
