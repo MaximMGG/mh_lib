@@ -73,7 +73,7 @@ public:
         if (index > this->len) {return;}
         while(len > (this->cap - this->len)) {grow();}
         TmpBuf<T> buf(this->len - index, this->al);
-        memcpy(buf.data, this->data[index], sizeof(T) * (this->len - index));
+        memcpy(buf.data, &this->data[index], sizeof(T) * (this->len - index));
         memcpy(&this->data[index], arr, sizeof(T) * len);
         memcpy(&this->data[index + len], buf.data, sizeof(T) * (this->len - index));
         this->len += len;
@@ -107,7 +107,7 @@ private:
     Allocator al;
     void grow() {
         this->cap <<= 1;
-        this->data = cast<T *>(this->al.resize(this->data, this->cap));
+        this->data = cast<T *>(this->al.resize(this->data, sizeof(T) * this->cap));
     }
 };
 
