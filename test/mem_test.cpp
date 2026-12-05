@@ -29,8 +29,8 @@ TEST(mem_make_test) {
 }
 
 TEST(arena_test) {
-  // Allocator arena;
-  Arena_Allocator arena(4096, ARENA_GROWING, heap);
+  Allocator arena;
+  // Arena_Allocator arena;
 
   i32 *a = cast<i32 *>(arena.alloc(sizeof(i32)));
 

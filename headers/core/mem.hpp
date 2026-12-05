@@ -78,9 +78,9 @@ extern Allocator heap;
 typedef enum {
     ARENA_FIXED, ARENA_GROWING
 } Arena_Type;
-#define ARENA_DEFAULT_PAGE_SIZE 4096
+#define ARENA_DEFAULT_PAGE_SIZE 40960
 
-
+//Need to fix, when count of pages quate high, it started to work slowly the heap allocator
 class Arena_Allocator : public Allocator {
 public:
     Arena_Allocator(u32 page_size = ARENA_DEFAULT_PAGE_SIZE, Arena_Type type = ARENA_GROWING, Allocator back_allocator = heap) {
