@@ -1,163 +1,78 @@
 #ifndef MY_ARRAY_HPP
 #define MY_ARRAY_HPP
 #include "types.hpp"
+#include "mem.hpp"
 #include <string.h>
 
-#define DEFAULT_DARR_CAP 8
+#define DEFAULT_DYN_ARR_CAP 32
 
-enum SORTING_ORDER {
-  DESC, ASC
-};
 
 template <typename T>
-struct DArr {
-  T *data;
-  u32 len = 0;
-  u32 cap = DEFAULT_DARR_CAP;
-
-  DArr<T>() {
-    this->data = new T [this->cap];
-    ZERO(this->data, this->cap);
-  }
-  DArr<T>(T *t, u32 len) {
-    while(len > this->cap) {
-      this->cap <<= 1;
-    }
-    this->data = new T [this->cap];
-    ZERO(this->data, this->cap);
-    memcpy(this->data, t, sizeof(T) * len);
-    this->len = len;
-  }
-  
-  DArr<T>(u32 len) {
-    while(len > this->cap) {
-      this->cap <<= 1;
-    }
-    this->data = new T [this->cap];
-    ZERO(this->data, this->cap);
-  }
-  
-  DArr<T>(DArr& other) {
-    this->cap = other.cap;
-    this->data = new T [this->cap];
-    ZERO(this->data, this->cap);
-    memcpy(this->data, other.data, sizeof(T) * other.len);
-    this->len = other.len;
-  }
-
-  DArr<T>(DArr *other) {
-    this->cap = other->cap;
-    this->data = new T [this->cap];
-    ZERO(this->data, this->cap);
-    memcpy(this->data, other->data, sizeof(T) * other->len);
-    this->len = other->len;
-  }
-  
-  ~DArr() {
-    delete [] this->data;
-  }
-
-  void append(T t) {
-    if (this->len == this->cap) {
-      T *new_data = new T[this->cap << 1];
-      ZERO(new_data, this->cap << 1);
-      memcpy(new_data, this->data, sizeof(T) * this->cap);
-      this->cap <<= 1;
-      delete [] this->data;
-      this->data = new_data;
-    }
-    this->data[this->len++] = t;
-  }
-  
-  void append(T *arr, u32 len) {
-    while(this->len + len > this->cap) {
-      this->cap <<= 1;
-      T *new_data = new T [this->cap];
-      ZERO(new_data, this->cap);
-      memcpy(new_data, this->data, sizeof(T) * this->len);
-      delete [] this->data;
-      this->data = new_data;
-    }
-    for(i32 i = 0; i < len; i++) {
-      this->data[this->len++] = arr[i];
-    }
-  }
-  //0, 1, 2, 3, 4, 5, 6, 7, 8, 9
-  //            ^
-  void removeOrdered(i32 index) {
-    if (index < 0 || index >= this->len) {
-      return;
-    }
-    if (index == this->len - 1) {
-      this->len--;
-      return;
+class DynArr {
+public:
+    u32 len = 0;
+    DynArr(Allocator al = heap) {
+        this->al = al;
+        this->cap = DEFAULT_DYN_ARR_CAP;
+        this->data = al.make_many<T>(this->cap);
     }
 
-    T *tmp_arr = new T [this->len - index - 1];
-    memcpy(tmp_arr, &this->data[index + 1], sizeof(T) * (this->len - index - 1));
-    memcpy(&this->data[index], tmp_arr, sizeof(T) * (this->len - index - 1));
-    this->len--;
-  }
-  
-  void removeUnordered(i32 index) {
-    if (index < 0 || index >= this->len) {
-      return;
+    DynArr(u32 size, Allocator al = heap) {
+        this->al = al;
+        this->cap = size;
+        this->data = al.make_many<T>(this->cap);
     }
-    this->data[index] = this->data[this->len - 1];
-    this->len--;
-  }
-  
-  bool contain(T t) {
-    for(i32 i = 0; i < this->len; i++) {
-      if (this->data[i] == t) {
-	return true;
-      }
+
+    DynArr(T *arr, u32 size, Allocator al = heap) {
+        this->al = al;
+        if (size > DEFAULT_DYN_ARR_CAP) {
+            this->cap = (size % DEFAULT_DYN_ARR_CAP) > 0 ? ((size / DEFAULT_DYN_ARR_CAP) + 1) * size : size;
+        } else {
+            this->cap = DEFAULT_DYN_ARR_CAP;
+        }
+        this->data = al.make_many<T>(this->cap);
+        memcpy(this->data, arr, sizeof(T) * size);
+        this->len = size;
     }
-    return false;
-  }
 
-
-  void sort(SORTING_ORDER ord);
-
-
-  //if index < 0 || index >= this->len it will olways return [0] element
-  T& operator[](i32 index) {
-    if (index < 0 || index >= this->len) {
-      return this->data[0];
+    ~DynArr() {
+        al.dealloc(this->data);
     }
-    return this->data[index];
-  }
-  
-  void operator+=(DArr& other) {
-    T *new_data = new T [this->cap + other.cap];
-    memcpy(new_data, this->data, sizeof(T) * this->len);
-    memcpy(&new_data[this->len], other.data, sizeof(T) * other.len);
-    delete [] this->data;
-    this->data = new_data;
-    this->len += other.len;
-    this->cap += other.cap;
-  }
-  
-  void operator+=(DArr *other) {
-    T *new_data = new T [this->cap + other->cap];
-    memcpy(new_data, this->data, sizeof(T) * this->len);
-    memcpy(&new_data[this->len], other->data, sizeof(T) * other->len);
-    delete [] this->data;
-    this->data = new_data;
-    this->len += other->len;
-    this->cap += other->cap;
-  }
-  
-  DArr operator+(DArr& other) {
-    this += other;
-    return DArr<T>(this);
-  }
-  
-  DArr operator+(DArr *other) {
-    this += other;
-    return DArr<T>(this);
-  }
+
+    void append(T val) {
+        if (this->len == this->cap) {
+            grow();
+        }
+        this->data[this->len] = val;
+        this->len++;
+    }
+
+    void append(T *arr, u32 len) {
+        while(len > (this->cap - this->len)) {
+            grow();
+        }
+        memcpy(&this->data[this->len], arr, sizeof(T) * len);
+        this->len += len;
+    }
+
+    void insert(T val, u32 index) {
+        if (index > this->len) {
+            return;
+        }
+
+    }
+    void insert(T *arr, u32 len, u32 index);
+    void remove_ordered(u32 index);
+    void remove_unorderd(u32 index);
+    T &operator[](i32 index);
+
+private:
+    T *data;
+    u32 cap;
+    Allocator al;
+    void grow() {
+        this->cap <<= 1;
+        this->data = this->al.resize(this->data, this->cap);
+    }
 };
 
-
-#endif //MY_ARRAY_HPP

@@ -28,8 +28,12 @@ typedef void *         ptr;
 #define F32(val) static_cast<f32>(val)
 #define F64(val) static_cast<f64>(val)
 
-#define cast(type, val) ((type)val)
+//#define cast(type, val) ((type)val)
 
+template <typename T, typename N>
+T cast(N val) {
+    return (T)val;
+}
 
 template <typename T>
 void ZERO(T *t, u32 size) {
