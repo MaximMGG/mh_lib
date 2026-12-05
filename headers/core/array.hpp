@@ -1,5 +1,5 @@
-#ifndef MY_ARRAY_HPP
-#define MY_ARRAY_HPP
+#ifndef MH_ARRAY_HPP
+#define MH_ARRAY_HPP
 #include "types.hpp"
 #include "mem.hpp"
 #include <string.h>
@@ -56,11 +56,19 @@ public:
     }
 
     void insert(T val, u32 index) {
+        if (this->len == this->cap) {
+            grow();
+        }
         if (index > this->len) {
             return;
         }
-
+        TmpBuf<T> buf(this->len - index, this->al);
+        memcpy(buf.data, &this->data[index], sizeof(T) * (this->len - index));
+        this->data[index] = val;
+        memcpy(&this->data[index + 1], buf.data, sizeof(T) * (this->len - index));
+        this->len++;
     }
+
     void insert(T *arr, u32 len, u32 index);
     void remove_ordered(u32 index);
     void remove_unorderd(u32 index);
@@ -76,3 +84,4 @@ private:
     }
 };
 
+#endif//MH_ARRAY_HPP
