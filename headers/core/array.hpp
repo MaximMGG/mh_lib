@@ -56,11 +56,11 @@ public:
     }
 
     void insert(T val, u32 index) {
-        if (this->len == this->cap) {
-            grow();
-        }
         if (index > this->len) {
             return;
+        }
+        if (this->len == this->cap) {
+            grow();
         }
         TmpBuf<T> buf(this->len - index, this->al);
         memcpy(buf.data, &this->data[index], sizeof(T) * (this->len - index));
@@ -69,10 +69,37 @@ public:
         this->len++;
     }
 
-    void insert(T *arr, u32 len, u32 index);
-    void remove_ordered(u32 index);
-    void remove_unorderd(u32 index);
-    T &operator[](i32 index);
+    void insert(T *arr, u32 len, u32 index) {
+        if (index > this->len) {return;}
+        while(len > (this->cap - this->len)) {grow();}
+        TmpBuf<T> buf(this->len - index, this->al);
+        memcpy(buf.data, this->data[index], sizeof(T) * (this->len - index));
+        memcpy(&this->data[index], arr, sizeof(T) * len);
+        memcpy(&this->data[index + len], buf.data, sizeof(T) * (this->len - index));
+        this->len += len;
+    }
+
+    void remove_ordered(u32 index) {
+        if (index >= this->len) {return;}
+        TmpBuf<T> buf(this->len - index - 1, this->al);
+        memmove(&this->data[index], &this->data[index + 1], sizeof(T) * (this->len - index - 1));
+        // memcpy(buf.data, &this->data[index + 1], sizeof(T) * (this->len - index - 1));
+        // memcpy(&this->data[index], buf.data, sizeof(T) * (this->len - index - 1));
+        this->len--;
+    }
+
+    void remove_unorderd(u32 index) {
+        if (index >= this->len) {return;}
+        this->data[index] = this->data[this->len - 1];
+        this->len--;
+    }
+
+    T &operator[](i32 index) {
+        if ((index < 0) || (index >= this->len)) {
+            mhlibErrorExit("%s index out of bounds, arr len: %d, index: %d", __FUNCTION__, this->len, index);
+        }
+        return this->data[index];
+    }
 
 private:
     T *data;
