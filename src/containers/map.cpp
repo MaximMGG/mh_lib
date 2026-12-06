@@ -31,3 +31,9 @@ u64 map_struct_hash_func(ptr p, u64 size) {
     }
     return hash;
 }
+template <typename K, typename V>
+Map::Map<K, V>(u64 (*hash_func)(ptr, u64), Allocator al) {
+
+
+}
+
