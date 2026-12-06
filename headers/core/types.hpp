@@ -52,11 +52,6 @@ public:
     this->element = NULL;
   }
 
-  Optional(Optional<T> &o) {
-    this->element = o.element;
-    this->ok = o.ok;
-  }
-
   T& operator&() {
     return *this->element;
   }

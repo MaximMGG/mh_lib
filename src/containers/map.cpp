@@ -19,3 +19,15 @@ u64 map_raw_string_hash_func(ptr p, u64 num_size) {
     }
     return hash;
 }
+
+u64 map_struct_hash_func(ptr p, u64 size) {
+    ptr *_s = cast<ptr *>(p);
+    i8 *s = cast<i8 *>(*_s);
+
+    u64 hash = 14695981039346656037ULL;
+    for(u32 i = 0; i < size; i++) {
+        hash ^= s[i];
+        hash *= 109951162811ULL;
+    }
+    return hash;
+}
