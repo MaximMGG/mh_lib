@@ -30,9 +30,16 @@ typedef void *         ptr;
 
 //#define cast(type, val) ((type)val)
 
+
+
 template <typename T, typename N>
 inline T cast(N val) {
     return (T)val;
+}
+
+template <typename T>
+constexpr T &&move (T&& val) noexcept {
+  return cast<T&&>(val);
 }
 
 template <typename T>

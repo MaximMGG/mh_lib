@@ -35,6 +35,22 @@ public:
         this->len = size;
     }
 
+    DynArr(DynArr &&other) : data(move(other.data)), len(move(other.len)), cap(move(other.cap)), al(other.al) {}
+
+    DynArr& operator=(DynArr &&other) noexcept {
+      if (this == &other) {return *this;}
+
+      this->data = other.data;
+      this->len = other.len;
+      this->cap = other.cap;
+
+      other.data = nullptr;
+      other.len = 0;
+      other.cap = 0;
+
+      return *this;
+    }
+
     ~DynArr() {
         al.dealloc(this->data);
     }
@@ -43,7 +59,7 @@ public:
         if (this->len == this->cap) {
             grow();
         }
-        this->data[this->len] = val;
+        this->data[this->len] = move(val);
         this->len++;
     }
 
