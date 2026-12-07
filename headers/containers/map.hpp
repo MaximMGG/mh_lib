@@ -29,6 +29,13 @@ private:
 
 };
 
+template <typename K, typename V>
+struct KV {
+  K *key;
+  V *val;
+  KV(K *key, V *val) : key(key), val(val){}
+};
+
 
 template <typename K, typename V>
 class Map {
@@ -41,11 +48,7 @@ public:
         m_buckets.append(Bucket<K, V>(al));
       }
     }
-    ~Map() { 
-      // for(u32 i = 0; i < m_buckets.len; i++) {
-      //   Bucket<K, V> &cur = m_buckets[i];
-      // }
-    }
+    ~Map() { }
 
     void push(K key, V val) {
       u64 hash = this->hash_func(&key, sizeof(K));
@@ -61,7 +64,31 @@ public:
       m_buckets[bucket_i].val.append(val);
       m_buckets[bucket_i].hash.append(hash);
     }
-    Optional<V> operator[](K key);
+
+    Optional<V> operator[](K key) {
+      u64 hash = this->hash_func(&key, sizeof(K));
+      u32 bucket_i = hash & (DEFAULT_BUCKET_SIZE - 1);
+      Bucket<K, V> &cur = m_buckets[bucket_i];
+      for(u32 i = 0; i < cur.hash.len; i++) {
+        if (cur.hash[i] == hash) {
+          return Optional<V>(&cur.val[i]);
+        }
+      }
+      return Optional<V>();
+    }
+
+    KV<K, V> get(K key) {
+      u64 hash = this->hash_func(&key, sizeof(K));
+      u32 bucket_i = hash & (DEFAULT_BUCKET_SIZE - 1);
+      Bucket<K, V> &cur = m_buckets[bucket_i];
+      for(u32 i = 0; i < cur.hash.len; i++) {
+        if (cur.hash[i] == hash) {
+          return KV(&cur.key[i], &cur.val[i]);
+        }
+      }
+      return KV<K, V>(nullptr, nullptr);
+
+    }
 
 private:
 

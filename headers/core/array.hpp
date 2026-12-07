@@ -126,8 +126,6 @@ public:
         if (index >= this->len) {return;}
         TmpBuf<T> buf(this->len - index - 1, this->al);
         memmove(&this->data[index], &this->data[index + 1], sizeof(T) * (this->len - index - 1));
-        // memcpy(buf.data, &this->data[index + 1], sizeof(T) * (this->len - index - 1));
-        // memcpy(&this->data[index], buf.data, sizeof(T) * (this->len - index - 1));
         this->len--;
     }
 
