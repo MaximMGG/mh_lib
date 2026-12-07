@@ -30,6 +30,18 @@ typedef void *         ptr;
 
 //#define cast(type, val) ((type)val)
 
+template <typename T>
+struct RemoveReference {
+  using Type = T;
+};
+template <typename T>
+struct RemoveReference<T&> {
+  using Type = T;
+};
+template <typename T>
+struct RemoveReference<T&&> {
+  using Type = T;
+};
 
 
 template <typename T, typename N>
@@ -38,8 +50,9 @@ inline T cast(N val) {
 }
 
 template <typename T>
-constexpr T &&move (T&& val) noexcept {
-  return cast<T&&>(val);
+constexpr typename RemoveReference<T>::Type&& move (T&& val) noexcept {
+  using U = typename RemoveReference<T>::Type;
+  return static_cast<U&&>(val);
 }
 
 template <typename T>

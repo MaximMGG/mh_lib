@@ -21,6 +21,7 @@ public:
   DynArr<u64> hash;
 
   Bucket(Allocator al) : key(al), val(al), hash(al), al(al) {}
+  Bucket(Bucket &&other) noexcept = default;
   ~Bucket() {}
 
 private:
@@ -41,6 +42,9 @@ public:
       }
     }
     ~Map() { 
+      // for(u32 i = 0; i < m_buckets.len; i++) {
+      //   Bucket<K, V> &cur = m_buckets[i];
+      // }
     }
 
     void push(K key, V val) {
