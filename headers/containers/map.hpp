@@ -48,7 +48,8 @@ public:
         m_buckets.append(Bucket<K, V>(al));
       }
     }
-    ~Map() { }
+    Map(Map<K, V> &other) : m_buckets(other.m_buckets), hash_func(other.hash_func), al(other.al) {}
+    ~Map() {}
 
     void push(K key, V val) {
       u64 hash = this->hash_func(&key, sizeof(K));
